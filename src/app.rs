@@ -205,6 +205,8 @@ pub struct TaskManager {
     elevated: bool,
     look: Look,
     sources: Sources,
+    /// The wheel held to move what is under the pointer.
+    wheel_hand: crate::wheel_pan::Hand,
     charts: ChartHistory,
     /// What the machine is (processor, memory, graphics, network), read once in the background.
     hardware: Option<Arc<crate::win::hwinfo::Hardware>>,
@@ -315,6 +317,8 @@ impl TaskManager {
                 let alive = this.update_in(cx, |this, window, cx| {
                     this.sources = sources;
                     this.refresh_look(window, cx);
+                    // (not only for a new look: the wheel's setting changes what the window listens to)
+                    cx.notify();
                 });
                 if alive.is_err() {
                     break; // dropping the receiver stops the watcher
@@ -546,6 +550,7 @@ impl TaskManager {
             elevated,
             look,
             sources,
+            wheel_hand: Default::default(),
             charts: ChartHistory::default(),
             hardware: None,
             readings: HashMap::new(),
@@ -1727,6 +1732,8 @@ impl Render for TaskManager {
             // every number in tabular digits: with a font such as Cal Sans the pair "7." is kerned so close that
             // "37.3 MB" read as "373 MB" and "127.0.0.1" as "1270.0.1"; a task manager's numbers must read right
             .font_features(text::tabular_digits())
+            // first, so it hears a press of the wheel before the page does
+            .children(crate::wheel_pan::layer(&self.wheel_hand, self.sources.rf.middle_drag_scroll))
             .child(
                 TitleBar::new()
                     .bg(p.titlebar_bg)

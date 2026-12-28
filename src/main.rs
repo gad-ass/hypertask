@@ -40,6 +40,7 @@ mod snapshot;
 mod state;
 mod statusbar;
 mod text;
+mod wheel_pan;
 mod win;
 
 use futures::StreamExt as _;

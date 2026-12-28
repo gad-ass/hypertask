@@ -210,6 +210,9 @@ HyperTask has no theme of its own. It reads rustyfiles' `settings.toml` (`theme`
 The Windows accent colour is used unless rustyfiles sets its own; a broken file keeps the previous look. Windows 10 has
 no Mica, so there the window is opaque.
 
+It follows one habit of the hand too: with "Hold the wheel to move the list" on in rustyfiles' Settings
+(`middle_drag_scroll`), the wheel held and moved scrolls HyperTask's tables and pages as well.
+
 rustyfiles starts the add-on with `--theme` (`system`, `light`, `dark` or `black`) and `--lang` (its language
 setting). `--theme` colours the first frame and stands in when `settings.toml` can't be found, as with a portable copy
 that keeps its settings elsewhere; when the file is there, the file wins. Without `--lang`, Windows' display language

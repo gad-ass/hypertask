@@ -75,6 +75,9 @@ pub struct RfLook {
     /// HyperGlass), and whether a glass behind other windows may rest.
     pub hg: [u8; 5],
     pub hg_freeze_behind: bool,
+    /// rustyfiles' "Hold the wheel to move the list" (its Settings › Files and folders): the wheel held and moved scrolls here too
+    /// (`wheel_pan`). Off unless the file says so, as there.
+    pub middle_drag_scroll: bool,
 }
 
 /// rustyfiles' own HyperGlass defaults, for keys its settings file doesn't have.
@@ -93,6 +96,7 @@ impl Default for RfLook {
             explorer_font: false,
             hg: HG_DEFAULT,
             hg_freeze_behind: false,
+            middle_drag_scroll: false,
         }
     }
 }
@@ -145,6 +149,7 @@ pub fn parse_settings(text: &str) -> Result<RfLook, String> {
     Ok(RfLook {
         hg,
         hg_freeze_behind: bool_of("hg_freeze_behind"),
+        middle_drag_scroll: bool_of("middle_drag_scroll"),
         font: str_of("font").filter(|s| !s.is_empty()).map(String::from),
         text_percent: table
             .get("text_percent")
@@ -205,6 +210,7 @@ mod tests {
                 explorer_font: false,
                 hg: HG_DEFAULT,
                 hg_freeze_behind: false,
+                middle_drag_scroll: false,
             }
         );
         let hg = parse_settings("hg_frost = 37\nhg_surface = 148\nhg_tint = \"x\"\nhg_freeze_behind = true").unwrap();
@@ -212,6 +218,13 @@ mod tests {
         assert!(hg.hg_freeze_behind);
         assert_eq!(parse_settings("animations = \"on\"").unwrap().animations, Animations::On);
         assert_eq!(parse_settings("animations = \"off\"").unwrap().animations, Animations::Off);
+    }
+
+    #[test]
+    fn the_wheel_moves_lists_only_when_rustyfiles_says_so() {
+        assert!(parse_settings("middle_drag_scroll = true").unwrap().middle_drag_scroll);
+        assert!(!parse_settings("middle_drag_scroll = false").unwrap().middle_drag_scroll);
+        assert!(!parse_settings("middle_drag_scroll = 1").unwrap().middle_drag_scroll);
     }
 
     #[test]
